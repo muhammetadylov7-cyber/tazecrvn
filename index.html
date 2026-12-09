@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <title>Caravan Global</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root { --primary: #0f172a; --bg: #f8fafc; --text: #1e293b; --muted: #64748b; --border: #f1f5f9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 75px; }
+
+    /* SPLASH EKRAN */
+    #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('/splash.jpg') no-repeat center center; background-size: cover; z-index: 9999; transition: opacity 0.5s ease-out; }
+
+    /* SAHYPALARYŇ GÖRNÜŞI (SPA) */
+    .page { display: none; animation: fadeIn 0.3s ease-in-out; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* HEADER (Doly gara reňk, Calibri şrift, şirinsiz) */
+    header { background: white; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
+    .logo { 
+      font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+      font-size: 1.4rem; 
+      font-weight: bold; 
+      color: #000000; 
+      letter-spacing: 0.5px;
+    }
+    .lang-switch { display: flex; gap: 5px; background: var(--border); padding: 3px; border-radius: 8px; }
+    .lang-btn { padding: 4px 10px; border: none; background: transparent; font-weight: bold; font-size: 0.8rem; color: var(--muted); border-radius: 6px; cursor: pointer; }
+    .lang-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+    /* BAŞ SAHYPA */
+    .banner { padding: 15px; }
+    .banner-inner { background: linear-gradient(120deg, var(--primary), #1e3a8a); border-radius: 16px; padding: 20px; color: white; position: relative; overflow: hidden; }
+    .banner-inner::after { content: "🐪"; position: absolute; right: -10px; bottom: -10px; font-size: 6rem; opacity: 0.1; }
+    .banner h2 { font-size: 1.2rem; margin-bottom: 5px; }
+    .banner p { font-size: 0.85rem; opacity: 0.8; }
+
+    .section-header { padding: 0 15px 10px; font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .products { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 15px 20px; }
+    .product { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+    .product .img { height: 140px; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .product .info { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; }
+    .product h4 { font-size: 0.85rem; margin-bottom: 6px; }
+    .price-box { margin-top: auto; margin-bottom: 10px; }
+    .price-byn { font-weight: 800; color: var(--primary); font-size: 1rem; }
+    .buy-btn { background: var(--primary); color: white; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; text-decoration: none; text-align: center; display: block; }
+
+    /* KATEGORIÝA SAHYPSY (Ozon/Wildberries stilinde uly bloklar) */
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
+    .cat-card { 
+      background: white; border-radius: 16px; padding: 15px; 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid var(--border); 
+      display: flex; flex-direction: column; justify-content: space-between; 
+      height: 110px; position: relative; overflow: hidden; cursor: pointer;
+    }
+    .cat-card h3 { font-size: 0.95rem; color: var(--primary); font-weight: 700; z-index: 2; line-height: 1.2;}
+    .cat-card .icon { font-size: 3.5rem; position: absolute; right: -5px; bottom: -10px; opacity: 0.9; z-index: 1; }
+    
+    /* Kategoriýalara owadan ýumşak reňkler */
+    .cat-card:nth-child(1) { background: #eff6ff; } /* Gök */
+    .cat-card:nth-child(2) { background: #f0fdf4; } /* Ýaşyl */
+    .cat-card:nth-child(3) { background: #fef2f2; } /* Gyzyl */
+    .cat-card:nth-child(4) { background: #fefce8; } /* Sary */
+    .cat-card:nth-child(5) { background: #faf5ff; } /* Melewşe */
+    .cat-card:nth-child(6) { background: #f1f5f9; } /* Çal */
+
+    /* SEBET SAHYPSY */
+    .cart-empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .cart-empty span { font-size: 4rem; display: block; margin-bottom: 15px; opacity: 0.5; }
+
+    /* PROFIL WE GOLDAW SAHYPSY */
+    .profile-container { padding: 20px; text-align: center; }
+    .profile-card { background: white; padding: 30px 20px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .modal-input { width: 100%; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 15px; font-size: 1rem; outline: none; }
+    .modal-btn { background: var(--primary); color: white; width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; font-size: 1rem; cursor: pointer; display: block; text-decoration: none; margin-top: 10px;}
+
+    /* AŞAKY MENÝU */
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--muted); font-size: 0.65rem; gap: 4px; cursor: pointer; border: none; background: transparent; }
+    .nav-item.active { color: var(--primary); font-weight: 800; }
+    .nav-item i { font-style: normal; font-size: 1.3rem; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- Açylyş Ekrany -->
+<div id="splash-screen"></div>
+
+<!-- Ýokarky Panel -->
+<header>
+  <div class="logo">Caravan Global</div>
+  <div class="lang-switch">
+    <button class="lang-btn active" onclick="setLang('tk', this)">TK</button>
+    <button class="lang-btn" onclick="setLang('ru', this)">RU</button>
+  </div>
+</header>
+
+<!-- ================= 1. BAŞ SAHYPA ================= -->
+<div id="page-home" class="page active">
+  <div class="banner">
+    <div class="banner-inner">
+      <h2 data-tk="Hytaýdan sargyt we Cargo" data-ru="Заказ из Китая и Карго">Hytaýdan sargyt we Cargo</h2>
+      <p data-tk="Ygtybarly we çalt eltip bermek" data-ru="Надежная и быстрая доставка">Ygtybarly we çalt eltip bermek</p>
+    </div>
+  </div>
+
+  <div class="section-header" data-tk="Täze harytlar" data-ru="Новые товары">Täze harytlar</div>
+  <div class="products">
+    <div class="product">
+      <div class="img">👟</div>
+      <div class="info">
+        <h4 data-tk="Sport köwüşi" data-ru="Кроссовки">Sport köwüşi</h4>
+        <div class="price-box">
+          <div class="price-byn">150 BYN</div>
+          <div class="price-tmt">≈ 450 TMT</div>
+        </div>
+        <a href="https://t.me/" class="buy-btn" data-tk="Sargyt et" data-ru="Заказать">Sargyt et</a>
+      </div>
+    </div>
+    <div class="product">
+      <div class="img">🎧</div>
+      <div class="info">
+        <h4 data-tk="Simsiz nauşnik" data-ru="Наушники">Simsiz nauşnik</h4>
+        <div class="price-box">
+          <div class="price-byn">85 BYN</div>
+          <div class="price-tmt">≈ 250 TMT</div>
+        </div>
+        <a href="https://t.me/" class="buy-btn" data-tk="Sargyt et" data-ru="Заказать">Sargyt et</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 2. KATEGORIÝA SAHYPSY (Täze uly bloklar) ================= -->
+<div id="page-categories" class="page">
+  <div class="section-header" style="padding-top:15px;" data-tk="Ähli kategoriýalar" data-ru="Все категории">Ähli kategoriýalar</div>
+  
+  <div class="cat-grid">
+    <div class="cat-card">
+      <h3 data-tk="Elektronika" data-ru="Электроника">Elektronika</h3>
+      <div class="icon">📱</div>
+    </div>
+    <div class="cat-card">
+      <h3 data-tk="Eşikler" data-ru="Одежда">Eşikler</h3>
+      <div class="icon">👕</div>
+    </div>
+    <div class="cat-card">
+      <h3 data-tk="Öý üçin" data-ru="Для дома">Öý üçin</h3>
+      <div class="icon">🏠</div>
+    </div>
+    <div class="cat-card">
+      <h3 data-tk="Çagalar üçin" data-ru="Для детей">Çagalar üçin</h3>
+      <div class="icon">🧸</div>
+    </div>
+    <div class="cat-card">
+      <h3 data-tk="Gözellik" data-ru="Красота">Gözellik</h3>
+      <div class="icon">💄</div>
+    </div>
+    <div class="cat-card">
+      <h3 data-tk="Sport" data-ru="Спорт">Sport</h3>
+      <div class="icon">⚽</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 3. SEBET SAHYPSY ================= -->
+<div id="page-cart" class="page">
+  <div class="cart-empty">
+    <span>🛒</span>
+    <h3 data-tk="Sebetiňiz boş" data-ru="Ваша корзина пуста">Sebetiňiz boş</h3>
+    <p style="margin-top:5px; font-size:0.9rem;" data-tk="Haryt saýlap, sebede goşuň" data-ru="Выберите товары и добавьте в корзину">Haryt saýlap, sebede goşuň</p>
+  </div>
+</div>
+
+<!-- ================= 4. MENEJER (PODDERŽKA) SAHYPSY ================= -->
+<div id="page-support" class="page">
+  <div class="profile-container">
+    <div class="profile-card">
+      <h3 style="color:var(--primary); margin-bottom:10px;" data-tk="Menejer bilen habarlaşyň" data-ru="Связь с менеджером">Menejer bilen habarlaşyň</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:20px;" data-tk="Sargytlar, Cargo we beýleki soraglar üçin ýüz tutuň" data-ru="По вопросам заказов, Карго и другим вопросам">Sargytlar, Cargo we beýleki soraglar üçin ýüz tutuň</p>
+      
+      <!-- TELEGRAM SALGYŇYZY ŞU ÝERE GOÝUŇ -->
+      <a href="https://t.me/by_business11" target="_blank" class="modal-btn" data-tk="Telegram arkaly ýazmak" data-ru="Написать в Telegram">Telegram arkaly ýazmak</a>
+      
+      <!-- WHATSAPP SALGYŇYZY ŞU ÝERE GOÝUŇ -->
+      <a href="https://wa.me/+375256376077" target="_blank" class="modal-btn" style="background:#25d366;" data-tk="WhatsApp arkaly ýazmak" data-ru="Написать в WhatsApp">WhatsApp arkaly ýazmak</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 5. PROFIL SAHYPSY ================= -->
+<div id="page-profile" class="page">
+  <div class="profile-container">
+    <div class="profile-card">
+      <h3 style="color:var(--primary); margin-bottom:10px;" data-tk="Hasabyňyza giriň" data-ru="Вход в аккаунт">Hasabyňyza giriň</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:20px;" data-tk="Sargyt etmek üçin telefon belgiňizi ýazyň" data-ru="Введите номер телефона для заказа">Sargyt etmek üçin telefon belgiňizi ýazyň</p>
+      <input type="tel" class="modal-input" placeholder="+993 XX XXXXXX" id="phone-input">
+      <button class="modal-btn" onclick="loginAction()" data-tk="Kod iber" data-ru="Отправить код">Kod iber</button>
+    </div>
+  </div>
+</div>
+
+<!-- Aşaky Menýu -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="switchPage('home', this)">
+    <i>🏠</i><span data-tk="Baş sahypa" data-ru="Главная">Baş sahypa</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('categories', this)">
+    <i>🗂️</i><span data-tk="Kategoriýa" data-ru="Категории">Kategoriýa</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('cart', this)">
+    <i>🛒</i><span data-tk="Sebet" data-ru="Корзина">Sebet</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('support', this)">
+    <i>💬</i><span data-tk="Menejer" data-ru="Поддержка">Menejer</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('profile', this)">
+    <i>👤</i><span data-tk="Profil" data-ru="Профиль">Profil</span>
+  </button>
+</div>
+
+<script>
+  // 1. Açylyş ekrany
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const splash = document.getElementById('splash-screen');
+      if(splash) { splash.style.opacity = '0'; setTimeout(() => { splash.style.display = 'none'; }, 500); }
+    }, 2500);
+  });
+
+  // 2. Sahypalary üýtgetmek (SPA funksiýasy)
+  function switchPage(pageId, btnElement) {
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+    
+    window.scrollTo(0, 0); 
+  }
+
+  // 3. Dil üýtgetmek
+  function setLang(lang, btnElement) {
+    document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+      el.textContent = el.getAttribute('data-' + lang);
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+  }
+
+  // 4. Giriş funksiýasy
+  function loginAction() {
+    const phone = document.getElementById('phone-input').value;
+    if(phone.length < 5) { alert('Telefon belgiňizi doly ýazyň!'); return; }
+    alert('SMS iberiş ulgamy ýakyn wagtda işläp başlar! Siziň belgiňiz: ' + phone);
+  }
+
+  // 5. PWA
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
+</script>
+</body>
+</html>
